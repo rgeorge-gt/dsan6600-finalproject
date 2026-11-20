@@ -1,0 +1,38 @@
+{
+  "experiment_version": "cap_ablation_v3",
+  "dataset": "frankjc2022/steam-dataset",
+  "positive_rule": "playtime_forever > 0",
+  "recommendation_scope": "existing users; do not recommend owned games",
+  "seed": 42,
+  "reference_cap_per_user": 1000,
+  "cap_values": [
+    1000,
+    2000
+  ],
+  "cap_sampling": "nested; reference 1000 reproduces original v2 samples exactly; extras use independent per-user RNG",
+  "original_v2_holdout_split_reproduced": true,
+  "n_users_evaluated": 786,
+  "n_items_catalog": 49830,
+  "validation_positives_per_user": 5,
+  "test_positives_per_user": 5,
+  "popularity_training_positive_pairs": 4480203,
+  "popularity_source": "all uncapped post-holdout positives",
+  "selection_rule": "highest sampled validation NDCG@10; tie -> smaller cap",
+  "cap_selected_by_validation": "2000",
+  "max_epochs": 50,
+  "early_stopping_patience": 5,
+  "negative_ratio": 2,
+  "embedding_dim": 32,
+  "hidden_dims": [
+    64,
+    32
+  ],
+  "dropout": 0.1,
+  "learning_rate": 0.001,
+  "weight_decay": 1e-06,
+  "batch_size": 2048,
+  "sampled_validation_negatives_per_user": 1000,
+  "sampled_test_negatives_per_user": 2000,
+  "full_catalog_test_performed": true,
+  "hardware_device": "cpu"
+}

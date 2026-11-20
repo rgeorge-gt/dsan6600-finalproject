@@ -1,0 +1,4 @@
+comparison,metric,mean_difference,bootstrap_95ci_lower,bootstrap_95ci_upper,users_improved,users_unchanged,users_worsened
+"Hybrid minus ID-only NCF, both cap 2000",recall@10,0.016284987277353693,0.006615776081424937,0.026463104325699743,175,484,127
+"Hybrid minus ID-only NCF, both cap 2000",ndcg@10,0.017146432093885902,0.007301739608071084,0.02731446557443576,313,218,255
+"Hybrid minus ID-only NCF, both cap 2000",hitrate@10,0.027989821882951654,0.002544529262086514,0.054707379134860054,65,678,43

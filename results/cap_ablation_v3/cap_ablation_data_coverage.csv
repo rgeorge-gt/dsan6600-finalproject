@@ -1,0 +1,3 @@
+cap_per_user,ncf_positive_pairs,share_of_all_training_positives,games_with_positive_training_signal,epoch_training_pairs_with_negatives
+1000,741664,0.1655424988555206,34485,2224992
+2000,1405660,0.31374917609760095,38572,4216980

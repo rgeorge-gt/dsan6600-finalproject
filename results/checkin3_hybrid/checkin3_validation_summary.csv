@@ -1,0 +1,3 @@
+model,cap_per_user,ncf_positive_pairs,best_epoch,epochs_trained,stopped_early,best_validation_ndcg@10,validation_recall@10,training_seconds,optimizer_steps,source
+baseline,2000,1405660,18,,,0.6905370489293539,0.67735368956743,,,loaded saved cap-ablation v3 checkpoint
+hybrid,2000,1405660,36,41.0,True,0.7010361714069381,0.6877862595419846,703.8223687913269,84460.0,trained in Check-in 3

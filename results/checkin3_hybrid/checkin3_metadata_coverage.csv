@@ -1,0 +1,2 @@
+observed_game_ids,game_ids_with_metadata_row,game_ids_without_metadata_row,game_ids_with_gameplay_genres,game_ids_missing_gameplay_genres,distinct_allowed_gameplay_genres,indie_labels_excluded
+49830,47679,2151,43911,5919,9,29414
