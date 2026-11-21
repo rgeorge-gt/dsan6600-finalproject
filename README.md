@@ -5,10 +5,6 @@ This project investigates whether a neural recommendation system can learn usefu
 The central research question is:
 Can a neural collaborative filtering model produce better personalized Steam game recommendations than simpler recommendation baselines?
 
-Check-in 1 establishes the problem, dataset, exploratory data analysis, and evaluation protocol. 
-Check-in 2 will implement a neural recommender and compare it with simpler baselines. 
-Check-in 3 will extend the neural model with additional game information.
-
 Motivation:
 Digital game platforms contain catalogs that are far larger than any individual player can realistically explore. Recommendation systems help users discover games that align with their interests while also helping platforms surface relevant content from a large catalog.
 Steam provides a useful setting for studying recommendation because user libraries contain implicit behavioral signals such as game ownership and lifetime playtime. At the same time, the data presents realistic recommender-system challenges including sparse user–item interactions, popularity imbalance, low-history users, long-tail games, and ambiguous implicit feedback.
@@ -35,33 +31,6 @@ The project will compare the neural model with at least:
 2. a traditional collaborative-filtering / matrix-factorization baseline; and
 3. Neural Collaborative Filtering.
 The goal is not to assume that a neural network will win, but to determine empirically whether the added model complexity produces meaningful improvements and where each approach succeeds or fails.
-
-Semester Scope:
-The project is intentionally divided into three modeling stages.
-Check-in 1 — Data and Evaluation Foundation
-- establish the recommendation task;
-- obtain and document the Steam dataset;
-- audit the user–game interaction data;
-- analyze playtime, user activity, game popularity, sparsity, missingness, and metadata;
-- identify likely biases and failure modes;
-- establish the train/validation/test and ranking-metric protocol.
-
-Check-in 2 — Neural Baseline
-Implement Neural Collaborative Filtering (NCF).
-The model will learn:
-- a trainable embedding for each user;
-- a trainable embedding for each game; and
-- a multilayer perceptron that learns nonlinear user–game interactions.
-The neural model will be evaluated against simpler recommendation baselines.
-
-Check-in 3 — Advanced Extension
-The planned advanced extension is a hybrid neural recommender that supplements collaborative signals with Steam game metadata such as:
-- genres;
-- categories;
-- developer/publisher information;
-- platform support; and
-- potentially textual game descriptions.
-This extension will test whether content information improves recommendations, particularly for sparse or less-popular games.
 
 Dataset
 Source
@@ -147,13 +116,12 @@ games = load_dataset(
     
 Hugging Face also exposes the source Parquet files directly. For example:
 import pandas as pd
-
 df = pd.read_parquet("hf://datasets/frankjc2022/steam-dataset/data/v1/user_games.parquet")
 
 For this project, the preferred workflow is to download the data once with 00_download_data.ipynb and perform subsequent analysis against the local Parquet files.
 Exploratory Data Analysis
 
-The Check-in 1 exploratory analysis is contained in:
+Exploratory analysis is contained in:
 notebooks/01_eda.ipynb
 Because user_games contains more than 11 million interaction records, the notebook uses DuckDB to query the Parquet files directly rather than materializing the full interaction dataset in a Pandas DataFrame.
 The EDA includes the following audits.
