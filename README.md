@@ -1,331 +1,91 @@
-DSAN 6600 — Deep Learning Final Project: Steam Game Recommender
+# Steam Game Recommender
 
-Project Overview:
-This project investigates whether a neural recommendation system can learn useful player preferences from Steam user–game interaction data and generate personalized top-N game recommendations.
-The central research question is:
-Can a neural collaborative filtering model produce better personalized Steam game recommendations than simpler recommendation baselines?
+**DSAN 6600 · Deep Learning · Final project (Fall 2026)**
 
-Motivation:
-Digital game platforms contain catalogs that are far larger than any individual player can realistically explore. Recommendation systems help users discover games that align with their interests while also helping platforms surface relevant content from a large catalog.
-Steam provides a useful setting for studying recommendation because user libraries contain implicit behavioral signals such as game ownership and lifetime playtime. At the same time, the data presents realistic recommender-system challenges including sparse user–item interactions, popularity imbalance, low-history users, long-tail games, and ambiguous implicit feedback.
-This project is also intentionally scoped to emphasize reasoning, evaluation, and failure analysis rather than simply building the most complex neural architecture.
+Can neural collaborative filtering learn useful preferences from Steam player histories, and does adding game genres improve personalized recommendations beyond a strong ID-only model?
+This project ranks games for existing users using implicit feedback (positive lifetime playtime). The final model combines learned user and game embeddings with a small genre-feature projection. Its evaluation is an offline recovery task, not a prediction of future purchases or a deployed recommendation service.
 
-Problem Definition:
-The project is an implicit-feedback top-N recommendation problem.
-For a Steam user with a history of game interactions, the system will rank candidate games according to predicted user preference. The final output for a user is a ranked list of recommended games.
-The project will initially treat a recorded interaction with positive lifetime playtime as evidence of an observed positive preference signal:
-positive interaction = playtime_forever > 0
-This definition may be refined based on the exploratory analysis of playtime thresholds. An important limitation is that an observed interaction does not necessarily mean that the player liked the game, while an unobserved interaction does not necessarily mean that the player dislikes it.
+## Key finding
 
-Success Criteria:
-The main success criterion is whether the neural model improves personalized ranking performance over simpler recommendation baselines under the same evaluation protocol.
-The primary comparison will use:
-- Recall@10
-- NDCG@10
-Secondary measures will include:
-- Hit Rate@10
-- Catalog coverage
+On the same 786 existing users and approximately 35,477 eligible candidates per user, the genre-aware model achieved **0.3197 NDCG@10**, a **5.67% relative improvement** over its matched ID-only control. The paired user-bootstrap interval for the absolute NDCG difference is **[0.00730, 0.02731]**. The extension improves average ranking but does not reliably recover games with little or no training history.
 
-The project will compare the neural model with at least:
-1. a popularity-based recommender;
-2. a traditional collaborative-filtering / matrix-factorization baseline; and
-3. Neural Collaborative Filtering.
-The goal is not to assume that a neural network will win, but to determine empirically whether the added model complexity produces meaningful improvements and where each approach succeeds or fails.
+| Final full-catalog test | Recall@10 | NDCG@10 | Hit Rate@10 | Coverage@10 |
+|---|---:|---:|---:|---:|
+| Popularity (uncapped) | 0.1450 | 0.1454 | 0.4771 | 3.83% |
+| ID-only NCF (cap 2,000) | 0.2929 | 0.3026 | 0.7265 | 7.92% |
+| **Hybrid genre NCF (cap 2,000)** | **0.3092** | **0.3197** | **0.7545** | **8.08%** |
 
-Dataset
-Source
-The project uses the public Steam User–Game Interactions Dataset hosted on Hugging Face:
-https://huggingface.co/datasets/frankjc2022/steam-dataset
-Dataset ID:
-frankjc2022/steam-dataset
-The dataset card lists the dataset under the MIT License.
-The source contains four configurations:
-- user_games
-- games
-- reviews
-- steamspy_games
-Check-in 1 uses only user_games and games.
-Downloaded Data
-The project download pipeline recorded the following data locally:
-Configuration	Rows	Columns	Local Parquet Size
-user_games	11,285,290	9	512.48 MB
-games	47,811	29	133.21 MB
+![Full-catalog ranking comparison](docs/figures/final_comparison.png)
 
+Source: [final metrics](results/checkin3_hybrid/checkin3_full_catalog_test_metrics.csv) and [paired differences](results/checkin3_hybrid/checkin3_paired_full_catalog_differences.csv). Coverage is the share of 49,830 observed app IDs recommended at least once. The main result compares models trained with the same positive cap; the popularity benchmark is contextual.
 
-The large Parquet files are intentionally excluded from Git. The repository contains the code required to reproduce them.
-user_games Fields
+## Start here
 
-The interaction table contains:
-- steamid
-- appid
-- game_count
-- game_name
-- playtime_forever
-- img_icon_url
-- has_community_visible_stats
-- has_leaderboards
-- content_descriptorids
+| Stage | Read | Executed notebook / evidence |
+|---|---|---|
+| Final report | [Final technical report](FINAL_REPORT.md) | [Final demo notebook](notebooks/05_final_demo.ipynb) · [Rendered demo (HTML)](docs/final_demo.html) |
+| CI1: problem and data | [Check-in 1](check-in-1.md) | [Download](notebooks/00_download_data.ipynb) · [EDA](notebooks/01_eda.ipynb) |
+| CI2: neural baseline | [Check-in 2](check-in-2.md) | [Original baseline](notebooks/02_neural_baseline.ipynb) · [Original results](results/checkin2_full_catalog_test_metrics.csv) |
+| Baseline refinement | [Final report: baseline refinement](FINAL_REPORT.md#4-baseline-refinement-and-training-cap-ablation) | [Revised baseline](notebooks/02_neural_baseline_v2.ipynb) · [Cap ablation](notebooks/03_cap_ablation.ipynb) |
+| CI3: advanced extension | [Check-in 3](check-in-3.md) | [Hybrid recommender](notebooks/04_hybrid_recommender.ipynb) · [Final results](results/checkin3_hybrid/) |
+| Reproduction | [Run guide](docs/REPRODUCIBILITY.md) | [Artifact index](docs/ARTIFACTS.md) · [Data instructions](data/README.md) |
 
-For the recommender, the most important variables are:
-- steamid — user identifier;
-- appid — Steam game identifier;
-- game_name — human-readable game name; and
-- playtime_forever — lifetime recorded playtime.
-games Fields
+## Run the small demo (no raw data or retraining)
 
-The metadata table contains 29 fields, including:
-- Steam application ID;
-- game name and product type;
-- free/paid status;
-- age requirement;
-- short and detailed descriptions;
-- supported languages;
-- developers and publishers;
-- supported platforms;
-- categories and genres;
-- price information;
-- Metacritic information;
-- Steam recommendation counts;
-- release date; and
-- content descriptors.
+The saved results, trained checkpoints and genre-feature buffer are included. For a zero-install review, download and open `docs/final_demo.html` locally (GitHub may show HTML as source), or view the executed notebook on GitHub.
+To run locally from the repository root using Python 3.12:
 
-This metadata makes the same dataset suitable for the planned hybrid-model extension later in the semester.
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements-demo.txt
+python src/checkpoint_demo.py --user 592
+```
 
-Dataset Access and Reproduction:
-The repository includes:
-notebooks/00_download_data.ipynb
-This notebook downloads the required Hugging Face configurations and creates:
-data/raw/user_games.parquet
-data/raw/games.parquet
-data/raw/manifest.json
-The two Parquet files are excluded from Git because of their size. manifest.json records the downloaded configurations, row counts, column names, and local file sizes.
-A minimal Hugging Face example is:
-from datasets import load_dataset
+This performs real CPU inference on the five recorded held-out targets for an anonymous existing user using both saved neural checkpoints. It does **not** recreate the user's full eligible candidate pool, which requires the original interaction data. Scores are logits, not calibrated probabilities. For the full results demo, including rankings saved from the original evaluation:
 
-DATASET_ID = "frankjc2022/steam-dataset"
+```bash
+python -m ipykernel install --user --name steam-recommender --display-name "Python (Steam Recommender)"
+jupyter notebook notebooks/05_final_demo.ipynb
+```
 
-user_games = load_dataset(
-    DATASET_ID,
-    name="user_games",
-    split="train",)
+Select the installed kernel, then Run All. The demo reads the existing CSVs and checkpoints without changing original results. See the [run guide](docs/REPRODUCIBILITY.md) for training/evaluation instructions.
 
-games = load_dataset(
-    DATASET_ID,
-    name="games",
-    split="train",)
-    
-Hugging Face also exposes the source Parquet files directly. For example:
-import pandas as pd
-df = pd.read_parquet("hf://datasets/frankjc2022/steam-dataset/data/v1/user_games.parquet")
+## Reproduce training and evaluation
 
-For this project, the preferred workflow is to download the data once with 00_download_data.ipynb and perform subsequent analysis against the local Parquet files.
-Exploratory Data Analysis
+```bash
+python -m pip install -r requirements.txt
+jupyter notebook
+```
 
-Exploratory analysis is contained in:
-notebooks/01_eda.ipynb
-Because user_games contains more than 11 million interaction records, the notebook uses DuckDB to query the Parquet files directly rather than materializing the full interaction dataset in a Pandas DataFrame.
-The EDA includes the following audits.
-Interaction Structure
-The notebook measures:
-- total interaction records;
-- unique users;
-- unique games represented in the interaction data;
-- user × game matrix density and sparsity; and
-- metadata coverage between interaction records and the game catalog.
-These quantities determine whether collaborative filtering is feasible and quantify 
+Select the project Python kernel. Run `00_download_data.ipynb` to obtain the two Parquet files from [frankjc2022/steam-dataset](https://huggingface.co/datasets/frankjc2022/steam-dataset), then follow the notebook order in the [run guide](docs/REPRODUCIBILITY.md). To reproduce just the final comparison, run the download notebook and `04_hybrid_recommender.ipynb` with the included cap-2,000 control checkpoint and original data snapshot. The latter trains the hybrid and evaluates both models; it is not inference-only. Full runs write results and model files, so use a separate working copy to preserve the submitted evidence.
 
-Playtime:
-playtime_forever is evaluated using summary statistics, quantiles, and interpretable playtime buckets:
-- 0 minutes;
-- 1–60 minutes;
-- 1–10 hours;
-- 10–100 hours; and
-- 100+ hours.
+## Method at a glance
 
-The analysis is important because ownership alone is a weak preference signal. Games with zero recorded playtime may represent purchases that were never played, bundles, gifts, or other interactions that should not automatically be interpreted as positive feedback.
-The notebook also compares candidate positive-interaction definitions such as:
-- playtime_forever > 0;
-- at least 30 minutes;
-- at least 1 hour; and
-- at least 2 hours.
+- **Data:** 11,285,290 ownership records, 786 users and 49,830 observed game IDs. Positive signal: `playtime_forever > 0`; zero-playtime ownership is not treated as a dislike.
+- **Evaluation:** random per-user split (seed 42), five validation positives and five test positives. Both neural models rank identical eligible candidates; all other owned games are masked. Models are selected using sampled validation NDCG@10.
+- **Model:** 32-dimensional user/game embeddings, a 64 → 32 → 1 MLP, and (hybrid only) a zero-initialized linear projection of nine gameplay genres added to the game embedding. The hybrid adds only 288 trainable parameters.
 
-For the initial modeling stage, playtime_forever > 0 is the planned starting definition because it removes zero-playtime ownership while preserving broad interaction coverage.
+## What did not work or remains unproven
 
-User Activity:
-The notebook calculates user-level activity including:
-- games owned;
-- games with positive recorded playtime; and
-- total lifetime playtime.
-The user-activity distribution is expected to be highly uneven, which creates an important modeling issue: users with very little history provide substantially less information from which to learn an embedding.
-This motivates filtering users to a minimum number of positive interactions before model training and evaluation.
+The initial five-epoch baseline was still improving when training ended. Extending training and correcting the popularity reference produced a stronger comparison. Doubling the training cap improved NDCG on average but did not produce a clear paired 95% interval above zero. In the final experiment, neither neural model retrieved any of the 17 targets with zero capped training-positive users. The cohort has unusually large libraries, the split is non-temporal and all experiments use one seed. The originally proposed matrix-factorization baseline was not implemented; superiority over conventional personalized factorization is untested.
 
-Game Popularity and Long-Tail Behavior:
-The notebook calculates the number of interacting users per game and examines:
-- the most frequently observed games;
-- the distribution of game popularity;
-- the cumulative share of interactions accounted for by the most-popular games; and
-- the long tail of lower-interaction titles.
-This analysis is important because a recommender can obtain deceptively strong results by repeatedly recommending globally popular games rather than learning personalized preferences.
-For this reason, the final evaluation will include catalog coverage in addition to ranking accuracy.
+## Repository layout
 
-Missing Values and Duplicate Interactions:
-The data audit checks:
-- missing values in the interaction table;
-- duplicate (steamid, appid) pairs; and
-- missing values in important game metadata fields.
+```text
+README.md                  Project overview and entry point
+FINAL_REPORT.md            Consolidated technical narrative
+check-in-1.md              Data audit and initial design
+check-in-2.md              Original neural baseline report
+check-in-3.md              Advanced hybrid report
+notebooks/                 Original executed experiments + final demo
+results/                   Original CSV/JSON evidence
+models/                    Five original PyTorch checkpoints
+src/checkpoint_demo.py     Small data-free checkpoint scoring demo
+docs/                      Run guide, artifact index, figures, rendered demo
+data/README.md             Data acquisition and storage notes
+requirements*.txt          Full and demo dependencies
+```
 
-Duplicate user–game records will be resolved before train/validation/test creation so that the same user–game pair cannot leak across multiple splits.
-
-Metadata Coverage:
-The notebook joins interaction-game IDs to the games table and evaluates whether games appearing in player histories have corresponding metadata.
-It also audits fields such as:
-- genres;
-- developers;
-- publishers;
-- prices;
-- release dates; and
-- Metacritic information.
-This establishes whether the dataset has sufficient content information for the planned Check-in 3 hybrid model.
-
-Data Artifacts, Biases, and Likely Failure Modes:
-The initial data audit identifies several issues that must be considered when interpreting model results.
-1. Implicit Feedback
-The dataset does not contain an explicit rating for every user–game interaction. Ownership and playtime are behavioral signals rather than direct statements of preference.
-2. Zero-Playtime Ownership
-A Steam library can include games that a player has never meaningfully played. Treating every owned game as an equally strong positive signal would introduce noise.
-3. Popularity Bias
-Highly popular games naturally appear in many more user histories. A model may therefore over-recommend blockbuster titles instead of producing genuinely personalized recommendations.
-4. Long-Tail Sparsity
-Less-popular games contain fewer user interactions and are harder for collaborative models to learn.
-5. Low-History Users
-Users with very few positive interactions provide limited evidence about their preferences.
-6. Cold Start
-A pure ID-based collaborative model cannot directly learn useful embeddings for completely unseen users or games.
-The planned hybrid model may partially address the new-game side of this problem by incorporating game metadata.
-7. No Interaction Timestamp in user_games
-The user_games configuration does not provide an interaction timestamp. Therefore, this project cannot honestly use a chronological train/validation/test split from this table alone.
-A reproducible per-user holdout strategy will be used instead.
-8. Heavy-Tailed Playtime
-Lifetime playtime is not an ideal raw regression target because a small number of highly played games can have extremely large values relative to the rest of the data.
-The project therefore treats recommendation primarily as an implicit-feedback ranking problem.
-9. Metadata Missingness
-Some game metadata fields are incomplete. The hybrid model will need explicit handling for missing content features.
-10. Potential Popularity Leakage
-Metadata fields such as recommendations_total and external review scores may encode popularity or downstream outcomes rather than neutral game content. These features will not automatically be included in the hybrid model without assessing whether they would introduce undesirable leakage or popularity amplification.
-Evaluation Plan
-Positive Interactions
-The initial positive interaction definition is:
-playtime_forever > 0
-
-Eligible Users:
-For the first modeling experiment, users will be required to have at least 5 positive interactions.
-This provides enough history to create training data while reserving positive examples for validation and testing.
-Train / Validation / Test Split
-Because the dataset does not provide timestamps in user_games, the project will use a reproducible per-user holdout.
-
-For each eligible user:
-1 positive interaction -> validation
-1 positive interaction -> test
-remaining positives     -> training
-A fixed random seed will be used:
-random_seed = 42
-The same split will be used for all baseline and neural models so results are directly comparable.
-Negative Sampling
-Unobserved user–game pairs cannot safely be interpreted as confirmed dislikes. They may simply represent games the user has never encountered.
-For neural training, a subset of unobserved pairs will therefore be sampled as negatives rather than treating the entire missing user–item matrix as explicit negative feedback.
-The sampling procedure will be documented and kept consistent when comparing model variants.
-Metrics
-Recall@10
-Measures the proportion of held-out relevant games recovered among the top 10 recommendations.
-NDCG@10
-Measures recommendation quality while assigning greater value when relevant games appear closer to the top of the ranked list.
-This will be a primary metric because recommendation position matters.
-Hit Rate@10
-Measures whether at least one held-out relevant game appears among a user's top 10 recommendations.
-Catalog Coverage
-Measures how much of the eligible game catalog receives recommendations across users.
-Coverage helps reveal whether a model is obtaining good ranking metrics primarily by recommending the same popular games to everyone.
-Planned Baselines
-The project will use increasingly expressive models so that the neural model has meaningful points of comparison.
-Baseline 1 — Popularity
-Recommend the most frequently interacted-with games that the user has not already seen.
-This provides a simple but important benchmark and measures how much performance can be obtained without personalization.
-Baseline 2 — Collaborative Filtering / Matrix Factorization
-Use learned latent user and item factors with a conventional collaborative-filtering objective.
-This provides a more meaningful personalized baseline for determining whether the neural interaction function actually adds value.
-Planned Neural Approach — Check-in 2
-Check-in 2 will implement Neural Collaborative Filtering.
-At a high level:
-Steam user ID
-     |
-     v
-User embedding
-     \
-      \
-       +--> combined representation --> MLP --> preference score
-      /
-     /
-Game embedding
-     ^
-     |
-Steam app ID
-The model will learn trainable low-dimensional representations of users and games. These representations will be combined and passed through a multilayer perceptron to learn nonlinear user–game interactions.
-A starting architecture may use:
-User embedding
-Game embedding
-      |
-      v
-Concatenation
-      |
-      v
-Dense layer + ReLU
-      |
-      v
-Dense layer + ReLU
-      |
-      v
-Interaction score
-Architecture size, embedding dimension, regularization, learning rate, and negative-sampling choices will be treated as experimental decisions rather than assumed improvements.
-The model will be evaluated on exactly the same held-out interactions as the non-neural baselines.
-Planned Advanced Extension — Check-in 3
-The planned advanced extension is a hybrid neural recommendation system.
-The collaborative model uses only IDs:
-user ID + game ID -> learned preference
-The hybrid model will additionally represent what the game is:
-game ID
-genres
-categories
-platforms
-developer / publisher
-game description
-        |
-        v
-game representation
-This creates a natural Check-in 3 research question:
-Does adding game-content information improve top-N recommendation performance, particularly for sparse or less-popular games?
-
-This keeps the advanced extension directly connected to the original recommendation problem rather than changing to a separate task.
-Repository Structure
-dsan6600-finalproject/
-|
-├── README.md
-├── requirements.txt
-├── .gitignore
-|
-├── notebooks/
-│   ├── 00_download_data.ipynb
-│   └── 01_eda.ipynb
-|
-├── src/
-│   └── .gitkeep
-|
-└── data/
-    ├── README.md
-    └── raw/
-        ├── manifest.json
-        ├── user_games.parquet    # local only / gitignored
-        └── games.parquet         # local only / gitignored
-Future check-ins will add preprocessing, baseline, neural-model, and evaluation code as the project develops.
-
-Environment:
-The project is developed with Python 3.12 using a Conda/Jupyter environment.
+Raw data and environments are excluded. All original experimental notebooks, result files and trained checkpoints are retained; the [original README](docs/original-readme.md) is preserved for historical context.

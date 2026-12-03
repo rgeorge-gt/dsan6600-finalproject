@@ -1,0 +1,8 @@
+# Python 3.12; torch >= 2.6 supports the scoped checkpoint allowlist.
+numpy>=1.26,<3
+torch>=2.6,<3
+pandas>=2.2,<4
+matplotlib>=3.8,<4
+jupyter>=1.0,<2
+ipykernel>=6,<8
+nbconvert>=7,<8

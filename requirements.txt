@@ -1,8 +1,5 @@
+-r requirements-demo.txt
 datasets
-pandas
-numpy
 pyarrow
-matplotlib
+duckdb
 scikit-learn
-jupyter
-torch

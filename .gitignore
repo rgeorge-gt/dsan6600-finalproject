@@ -1,33 +1,32 @@
-cat > .gitignore <<'EOF'
-# macOS
-.DS_Store
-**/.DS_Store
+# Datasets (preserve data documentation)
+/data/*
+!/data/README.md
+*.parquet
 
-# Python
+# Python environments
+.venv/
+venv/
+.env
 __pycache__/
 *.py[cod]
-*.pyo
+.pytest_cache/
 
 # Jupyter
 .ipynb_checkpoints/
-**/.ipynb_checkpoints/
 
-# Virtual environments
-.venv/
-venv/
-env/
+# macOS
+.DS_Store
+__MACOSX/
 
-# Large project data
-data/raw/*.parquet
-data/processed/
+# Local experiment reruns
+/reruns/
 
-# Model checkpoints
-*.pt
-*.pth
-*.ckpt
+# Archives
+*.zip
 
-# Tool caches
-.pytest_cache/
-.mypy_cache/
-EOF
+# Preserve trained model checkpoints and results
+!models/
+!models/*.pt
+!results/
+!results/**
 .Rhistory
